@@ -1,220 +1,424 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CARD AI PRO — Карточки для маркетплейсов</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#090b14;color:#f5f5ff;font-family:Arial,sans-serif}
-header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #25283b}
-.logo{font-size:25px;font-weight:900;letter-spacing:1px}
-.logo span{color:#a879ff}
-.tag{color:#aaa;font-size:12px}
-main{max-width:1100px;margin:40px auto;padding:0 20px}
-.hero{text-align:center;margin-bottom:35px}
-h1{font-size:clamp(30px,5vw,48px);margin:10px 0}
-h1 span{color:#a879ff}
-.hero p{color:#a8a9bc}
-.panel{background:#121525;border:1px solid #292d45;border-radius:20px;padding:25px;margin-bottom:22px}
-h2{font-size:19px;margin-top:0}
-label{display:block;color:#b8bad0;font-size:13px;margin:17px 0 8px}
-input,textarea,select{width:100%;padding:14px;background:#0b0e1b;color:white;border:1px solid #343953;border-radius:10px;font-size:15px}
-textarea{resize:vertical;min-height:75px}
-.platforms{display:flex;gap:12px}
-.platform{flex:1;padding:15px;border:1px solid #454966;background:#191e32;color:white;border-radius:12px;cursor:pointer;font-weight:bold}
-.platform.active{border-color:#a879ff;background:#30234d}
-.upload{border:2px dashed #555b7d;border-radius:15px;padding:30px;text-align:center;cursor:pointer;color:#c5c6da}
-.upload input{display:none}
-#photoPreview{max-width:100%;max-height:230px;margin-top:15px;border-radius:12px}
-button{border:0;border-radius:12px;padding:15px 22px;background:linear-gradient(100deg,#7549ed,#b15dff);color:white;font-weight:bold;font-size:15px;cursor:pointer}
-button:disabled{opacity:.5}
-.primary{width:100%;margin-top:22px}
-.muted{color:#9296b0;font-size:12px;line-height:1.6}
-#results{display:none}
-.slides{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:15px}
-.slide{background:#1b2034;border:1px solid #343953;border-radius:14px;padding:12px}
-.slide canvas{width:100%;border-radius:8px;display:block}
-.slide button{width:100%;margin-top:9px;padding:10px;font-size:12px}
-footer{text-align:center;padding:35px;color:#777b94;font-size:12px}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b14">
+  <title>CARD AI PRO — Карточки товаров с ИИ</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #fff;
+      background: #090b14;
+    }
+    .container {
+      width: min(100% - 32px, 1050px);
+      margin: auto;
+      padding: 35px 0 60px;
+    }
+    header { text-align: center; margin-bottom: 30px; }
+    .logo {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg,#a78bfa,#38bdf8);
+      color: transparent;
+      background-clip: text;
+    }
+    .subtitle { color: #aab0c5; margin-top: 10px; }
+    .panel {
+      background: #131827;
+      border: 1px solid #29334b;
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+    label {
+      display: block;
+      margin: 16px 0 8px;
+      font-weight: 700;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #35415c;
+      background: #0c1120;
+      color: white;
+      font-size: 16px;
+      outline: none;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    input:focus, textarea:focus, select:focus {
+      border-color: #8b5cf6;
+    }
+    input[type="file"] { padding: 12px; }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 15px 20px;
+      color: white;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(90deg,#7c3aed,#2563eb);
+    }
+    button:disabled { opacity: .55; cursor: wait; }
+    .main-button { width: 100%; margin-top: 22px; }
+    .secondary {
+      background: #26324a;
+      margin-top: 10px;
+    }
+    #status { color: #b9c3df; margin-top: 15px; line-height: 1.5; }
+    #preview {
+      display: none;
+      max-width: 100%;
+      max-height: 250px;
+      margin-top: 15px;
+      border-radius: 12px;
+    }
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+      gap: 18px;
+    }
+    .slide {
+      background: #131827;
+      border: 1px solid #29334b;
+      border-radius: 15px;
+      padding: 14px;
+      overflow: hidden;
+    }
+    .slide canvas {
+      width: 100%;
+      display: block;
+      border-radius: 9px;
+      background: #20283a;
+    }
+    .slide h3 { margin: 12px 0 5px; }
+    .slide p { color: #aab0c5; line-height: 1.45; }
+    .download {
+      width: 100%;
+      padding: 11px;
+      font-size: 14px;
+    }
+    .small { color: #8490ad; font-size: 13px; line-height: 1.5; }
+    @media(max-width:600px) {
+      .container { padding-top: 22px; }
+      .logo { font-size: 27px; }
+      .panel { padding: 16px; }
+    }
+  </style>
 </head>
 <body>
-<header>
- <div class="logo">CARD <span>AI PRO</span></div>
- <div class="tag">СТУДИЯ КАРТОЧЕК ДЛЯ МАРКЕТПЛЕЙСОВ</div>
-</header>
-<main>
- <section class="hero">
-  <div class="tag">ИНСТРУМЕНТ ДЛЯ ПРОДАВЦОВ</div>
-  <h1>Создавай карточки,<br><span>которые продают</span></h1>
-  <p>Подготовь визуал товара для Wildberries и Ozon.</p>
- </section>
+  <main class="container">
+    <header>
+      <div class="logo">CARD AI PRO</div>
+      <div class="subtitle">Создавай продающие карточки товаров с помощью ИИ</div>
+    </header>
 
- <section class="panel">
-  <h2>01. Выбери маркетплейс</h2>
-  <div class="platforms">
-   <button class="platform active" id="wb" onclick="setPlatform('WB')">Wildberries</button>
-   <button class="platform" id="oz" onclick="setPlatform('OZON')">Ozon</button>
-  </div>
+    <section class="panel">
+      <h2>Создание карточки товара</h2>
 
-  <h2 style="margin-top:28px">02. Загрузи фотографию товара</h2>
-  <label class="upload" for="photo">
-   <strong>＋ Нажми, чтобы загрузить фото</strong>
-   <div class="muted">Поддерживаются JPG, PNG и WebP</div>
-   <input type="file" id="photo" accept="image/*">
-   <img id="photoPreview" style="display:none">
-  </label>
+      <label for="platform">Маркетплейс</label>
+      <select id="platform">
+        <option value="WB">Wildberries</option>
+        <option value="Ozon">Ozon</option>
+      </select>
 
-  <label>Название товара</label>
-  <input id="product" placeholder="Например: Женская зимняя куртка">
+      <label for="photo">Фотография товара</label>
+      <input id="photo" type="file" accept="image/*">
+      <img id="preview" alt="Предпросмотр товара">
 
-  <label>Главное преимущество</label>
-  <input id="benefit" placeholder="Например: Тёплая, лёгкая и водонепроницаемая">
+      <label for="productName">Название товара</label>
+      <input id="productName" placeholder="Например: Женская зимняя куртка">
 
-  <label>Характеристики и особенности</label>
-  <textarea id="features" placeholder="Материал, размеры, цвет, комплектация..."></textarea>
+      <label for="benefit">Главное преимущество</label>
+      <textarea id="benefit" placeholder="Например: тёплая, лёгкая, водонепроницаемая"></textarea>
 
-  <button class="primary" id="generate" onclick="generateCards()">✦ Создать 5 слайдов</button>
-  <p class="muted">Сейчас создаётся дизайн-макет в браузере. Для полноценной AI-генерации изображений потребуется подключить сервер и модель ИИ.</p>
- </section>
+      <label for="features">Характеристики и особенности</label>
+      <textarea id="features" placeholder="Материал, размер, цвет, комплектация и другие особенности"></textarea>
 
- <section class="panel" id="results">
-  <h2>03. Твои карточки</h2>
-  <p class="muted" id="resultInfo"></p>
-  <div class="slides" id="slides"></div>
-  <button class="primary" onclick="downloadAll()">Скачать все карточки PNG</button>
- </section>
-</main>
-<footer>CARD AI PRO © 2026 · Инструмент для продавцов маркетплейсов</footer>
+      <button class="main-button" id="generateButton" onclick="generateCards()">
+        ✨ Создать 5 продающих слайдов
+      </button>
 
-<script>
-let platform='WB';
-let uploadedImage=null;
-let canvases=[];
+      <div id="status" role="status"></div>
+      <p class="small">
+        Сейчас ИИ создаёт тексты и размещает загруженную фотографию в макетах.
+        Автоматическая генерация новых изображений пока не подключена.
+      </p>
+    </section>
 
-function setPlatform(value){
- platform=value;
- document.getElementById('wb').classList.toggle('active',value==='WB');
- document.getElementById('oz').classList.toggle('active',value==='OZON');
-}
+    <section id="resultsSection" hidden>
+      <h2>Готовые карточки</h2>
+      <div id="results" class="results"></div>
+    </section>
+  </main>
 
-document.getElementById('photo').addEventListener('change',function(e){
- const file=e.target.files[0];
- if(!file)return;
- if(!file.type.startsWith('image/')){alert('Выбери файл изображения');return;}
- const reader=new FileReader();
- reader.onload=function(event){
-  uploadedImage=new Image();
-  uploadedImage.onload=function(){
-   const preview=document.getElementById('photoPreview');
-   preview.src=event.target.result;
-   preview.style.display='block';
-  };
-  uploadedImage.src=event.target.result;
- };
- reader.readAsDataURL(file);
-});
+  <script>
+    const API_URL =
+      "https://card-ai-server.glebkrasykov.workers.dev/api/generate";
 
-function generateCards(){
- const name=document.getElementById('product').value.trim();
- const benefit=document.getElementById('benefit').value.trim();
- const features=document.getElementById('features').value.trim();
- if(!uploadedImage){alert('Сначала загрузи фотографию товара');return;}
- if(!name){alert('Напиши название товара');return;}
- const titles=[
-  name,
-  'ПОЧЕМУ ВЫБИРАЮТ НАС?',
-  'ВАЖНЫЕ ПРЕИМУЩЕСТВА',
-  'КАЧЕСТВО В ДЕТАЛЯХ',
-  'ТВОЙ ИДЕАЛЬНЫЙ ВЫБОР'
- ];
- const descriptions=[
-  benefit||'Отличный выбор для повседневной жизни',
-  benefit||'Продуманный дизайн и удобство',
-  features||'Практичность и комфорт каждый день',
-  'Внимание к каждой детали',
-  'Закажи прямо сейчас'
- ];
- const container=document.getElementById('slides');
- container.innerHTML='';
- canvases=[];
- for(let i=0;i<5;i++){
-  const canvas=document.createElement('canvas');
-  canvas.width=900;canvas.height=1200;
-  const ctx=canvas.getContext('2d');
-  const gradient=ctx.createLinearGradient(0,0,900,1200);
-  gradient.addColorStop(0,'#241447');
-  gradient.addColorStop(1,'#10182d');
-  ctx.fillStyle=gradient;ctx.fillRect(0,0,900,1200);
+    let uploadedImage = null;
 
-  ctx.fillStyle='#b88cff';
-  ctx.font='bold 28px Arial';
-  ctx.fillText(platform,55,65);
+    const photoInput = document.getElementById("photo");
+    const preview = document.getElementById("preview");
+    const statusBox = document.getElementById("status");
+    const generateButton = document.getElementById("generateButton");
 
-  ctx.fillStyle='#ffffff';
-  ctx.font='bold 49px Arial';
-  wrapText(ctx,titles[i].toUpperCase(),55,140,790,62);
+    photoInput.addEventListener("change", function () {
+      const file = this.files && this.files[0];
 
-  const maxW=700,maxH=620;
-  const ratio=Math.min(maxW/uploadedImage.width,maxH/uploadedImage.height);
-  const w=uploadedImage.width*ratio;
-  const h=uploadedImage.height*ratio;
-  ctx.save();
-  ctx.beginPath();ctx.roundRect((900-w)/2,300,w,h,22);ctx.clip();
-  ctx.drawImage(uploadedImage,(900-w)/2,300,w,h);
-  ctx.restore();
+      uploadedImage = null;
+      preview.style.display = "none";
 
-  ctx.fillStyle='#ffffff';
-  ctx.font='bold 34px Arial';
-  wrapText(ctx,descriptions[i],55,1000,790,48);
+      if (!file) return;
 
-  ctx.fillStyle='#b88cff';
-  ctx.fillRect(55,1110,180,7);
-  ctx.fillStyle='#aeb1c8';
-  ctx.font='22px Arial';
-  ctx.fillText('CARD AI PRO',55,1165);
+      if (!file.type.startsWith("image/")) {
+        statusBox.textContent = "Выбери файл изображения.";
+        this.value = "";
+        return;
+      }
 
-  canvases.push(canvas);
-  const card=document.createElement('div');
-  card.className='slide';
-  card.innerHTML='<div class="muted">СЛАЙД '+(i+1)+'</div>';
-  card.appendChild(canvas);
-  const btn=document.createElement('button');
-  btn.textContent='Скачать PNG';
-  btn.onclick=()=>downloadCanvas(canvas,i);
-  card.appendChild(btn);
-  container.appendChild(card);
- }
- document.getElementById('resultInfo').textContent='Макеты для '+(platform==='WB'?'Wildberries':'Ozon')+' готовы. Можно скачать каждый слайд отдельно.';
- document.getElementById('results').style.display='block';
- document.getElementById('results').scrollIntoView({behavior:'smooth'});
-}
+      const reader = new FileReader();
 
-function wrapText(ctx,text,x,y,maxWidth,lineHeight){
- const words=text.split(' ');
- let line='';
- for(let n=0;n<words.length;n++){
-  const test=line+words[n]+' ';
-  if(ctx.measureText(test).width>maxWidth&&n>0){
-   ctx.fillText(line,x,y);line=words[n]+' ';y+=lineHeight;
-  }else{line=test;}
- }
- ctx.fillText(line,x,y);
-}
+      reader.onload = function (event) {
+        const image = new Image();
 
-function downloadCanvas(canvas,index){
- const link=document.createElement('a');
- link.download='card-ai-slide-'+(index+1)+'.png';
- link.href=canvas.toDataURL('image/png');
- link.click();
-}
+        image.onload = function () {
+          uploadedImage = image;
+          preview.src = event.target.result;
+          preview.style.display = "block";
+          statusBox.textContent = "Фотография загружена.";
+        };
 
-function downloadAll(){
- canvases.forEach((canvas,index)=>{
-  setTimeout(()=>downloadCanvas(canvas,index),index*300);
- });
-}
-</script>
+        image.onerror = function () {
+          statusBox.textContent = "Не удалось открыть фотографию.";
+        };
+
+        image.src = event.target.result;
+      };
+
+      reader.readAsDataURL(file);
+    });
+
+    function extractSlides(result) {
+      if (typeof result === "string") {
+        let cleaned = result.trim();
+        cleaned = cleaned.replace(/^```(?:json)?\s*/i, "");
+        cleaned = cleaned.replace(/\s*```$/, "");
+        result = JSON.parse(cleaned);
+      }
+
+      if (result && result.response) {
+        return extractSlides(result.response);
+      }
+
+      if (result && result.result) {
+        return extractSlides(result.result);
+      }
+
+      if (Array.isArray(result)) return result;
+
+      if (result && Array.isArray(result.slides)) {
+        return result.slides;
+      }
+
+      throw new Error("ИИ вернул ответ в неожиданном формате.");
+    }
+
+    async function generateCards() {
+      const platform = document.getElementById("platform").value;
+      const name = document.getElementById("productName").value.trim();
+      const benefit = document.getElementById("benefit").value.trim();
+      const features = document.getElementById("features").value.trim();
+
+      if (!name) {
+        statusBox.textContent = "Укажи название товара.";
+        return;
+      }
+
+      if (!benefit && !features) {
+        statusBox.textContent = "Добавь хотя бы одно описание товара.";
+        return;
+      }
+
+      generateButton.disabled = true;
+      generateButton.textContent = "ИИ создаёт карточки...";
+      statusBox.textContent = "Отправляем запрос искусственному интеллекту...";
+      document.getElementById("resultsSection").hidden = true;
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            productName: name,
+            description: benefit,
+            features: features,
+            platform: platform === "WB" ? "Wildberries" : "Ozon"
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error("Ошибка сервера: " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!data.success) {
+          throw new Error(data.error || "ИИ не смог создать карточки.");
+        }
+
+        const slides = extractSlides(data.result);
+
+        if (slides.length < 5) {
+          throw new Error("ИИ создал меньше пяти слайдов. Попробуй ещё раз.");
+        }
+
+        renderSlides(slides.slice(0, 5), name, platform);
+        statusBox.textContent = "Готово! Созданы 5 карточек.";
+        document.getElementById("resultsSection").hidden = false;
+
+      } catch (error) {
+        console.error(error);
+        statusBox.textContent =
+          "Не удалось создать карточки: " + error.message;
+      } finally {
+        generateButton.disabled = false;
+        generateButton.textContent = "✨ Создать 5 продающих слайдов";
+      }
+    }
+
+    function renderSlides(slides, productName, platform) {
+      const results = document.getElementById("results");
+      results.innerHTML = "";
+
+      slides.forEach((slide, index) => {
+        const heading = String(
+          slide.heading || slide.title || ("Слайд " + (index + 1))
+        );
+
+        const description = String(
+          slide.text || slide.description || slide.subtitle || ""
+        );
+
+        const card = document.createElement("article");
+        card.className = "slide";
+
+        const canvas = document.createElement("canvas");
+        canvas.width = 900;
+        canvas.height = 1200;
+
+        const title = document.createElement("h3");
+        title.textContent = "Слайд " + (index + 1);
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent = heading + " — " + description;
+
+        const download = document.createElement("button");
+        download.className = "download secondary";
+        download.textContent = "Скачать PNG";
+
+        drawSlide(canvas, heading, description, productName, index);
+
+        download.addEventListener("click", function () {
+          const link = document.createElement("a");
+          link.download = "card-ai-" + (index + 1) + ".png";
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+        });
+
+        card.append(canvas, title, paragraph, download);
+        results.appendChild(card);
+      });
+    }
+
+    function drawSlide(canvas, heading, description, productName, index) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+
+      const gradient = ctx.createLinearGradient(0, 0, w, h);
+      gradient.addColorStop(0, "#111827");
+      gradient.addColorStop(1, "#312e81");
+
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "#a78bfa";
+      ctx.fillRect(55, 55, 12, 1090);
+
+      if (uploadedImage) {
+        const maxW = 690;
+        const maxH = 550;
+        const scale = Math.min(
+          maxW / uploadedImage.width,
+          maxH / uploadedImage.height
+        );
+
+        const imageW = uploadedImage.width * scale;
+        const imageH = uploadedImage.height * scale;
+        const x = (w - imageW) / 2;
+        const y = 110 + (maxH - imageH) / 2;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(90, 100, 720, 570, 35);
+        ctx.clip();
+        ctx.drawImage(uploadedImage, x, y, imageW, imageH);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "36px Arial";
+        ctx.fillText("CARD AI PRO", 100, 300);
+      }
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 48px Arial";
+      wrapText(ctx, heading, 100, 760, 700, 62, 3);
+
+      ctx.fillStyle = "#dbeafe";
+      ctx.font = "34px Arial";
+      wrapText(ctx, description, 100, 950, 700, 48, 4);
+
+      ctx.fillStyle = "#a78bfa";
+      ctx.font = "bold 28px Arial";
+      ctx.fillText(productName.slice(0, 35), 100, 1110);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "22px Arial";
+      ctx.fillText("CARD AI PRO  •  " + (index + 1) + "/5", 100, 1160);
+    }
+
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = String(text).split(/\s+/);
+      let line = "";
+      let lines = 0;
+
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line ? line + " " + words[i] : words[i];
+
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          ctx.fillText(line, x, y);
+          y += lineHeight;
+          lines++;
+          line = words[i];
+
+          if (lines >= maxLines) return;
+        } else {
+          line = testLine;
+        }
+      }
+
+      if (line && lines < maxLines) {
+        ctx.fillText(line, x, y);
+      }
+    }
+  </script>
 </body>
 </html>
